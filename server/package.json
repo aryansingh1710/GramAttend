@@ -1,0 +1,25 @@
+{
+  "name": "gramattend-server",
+  "version": "1.0.0",
+  "description": "Backend API server for GramAttend",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "create:super-admin": "node scripts/createSuperAdmin.js",
+    "promote:super-admin": "node scripts/promoteSuperAdmin.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

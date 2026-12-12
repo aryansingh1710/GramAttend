@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Sync Center — GramAttend</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#1D00A5',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#005236',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#855300',
+        'danger': '#F43F5E',
+        'on-danger': '#40000D',
+        'danger-container': '#FFF1F2',
+        'on-danger-container': '#92002A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface border-r border-outline-variant min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="p-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span></span>
+        <span class="font-headline text-title-lg text-on-surface">GramAttend</span>
+      </div>
+      <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+        <div>
+          <p class="px-gutter-sm mb-gutter-xs font-label text-label-md text-on-surface-variant">Operations</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../teacher-dashboard/TeacherDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">cast_for_education</span><span>Teacher Dashboard</span></a></li>
+            <li><a href="../offline-sync/OfflineSyncCenter.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">sync</span><span>Offline Sync</span></span><span class="px-gutter-xs py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">3</span></a></li>
+            <li><a href="../student-management/StudentManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span><span>Students</span></a></li>
+            <li><a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span><span>Settings</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+        <span>GramAttend</span>
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+        <span class="font-label text-label-lg text-on-surface">Offline Sync Center</span>
+      </nav>
+      <span class="font-mono text-mono-md text-on-surface-variant">Last Sync: Dec 12, 2026 · 08:45 AM</span>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Unsynced Data Safety Warning -->
+      <div role="alert" class="bg-warning-container border border-warning rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-warning-container mt-0.5" aria-hidden="true">shield</span>
+          <div>
+            <p class="font-title text-title-md text-on-warning-container">Unsynced Data Safety Notice</p>
+            <p class="font-body text-body-sm text-on-warning-container">Do not clear browser site data or uninstall this app while 3 pending batches remain on this device.</p>
+          </div>
+        </div>
+        <button type="button" onclick="showToast(&#39;Retrying all pending &amp; failed sync batches...&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg shadow-sm">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sync</span>
+          <span>Retry All Synchronization</span>
+        </button>
+      </div>
+
+      <!-- Sync State Summary -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="bg-surface rounded-md border border-warning p-gutter-lg shadow-sm">
+          <span class="font-label text-label-md text-on-warning-container">Pending Records</span>
+          <p class="font-display text-display-lg text-on-surface tabular-nums mt-gutter-xs">3</p>
+          <p class="font-body text-body-sm text-on-surface-variant">108 student marks queued locally</p>
+        </article>
+        <article class="bg-surface rounded-md border border-danger p-gutter-lg shadow-sm">
+          <span class="font-label text-label-md text-on-danger-container">Failed Records</span>
+          <p class="font-display text-display-lg text-on-surface tabular-nums mt-gutter-xs">1</p>
+          <p class="font-body text-body-sm text-on-danger-container">Requires manual conflict retry</p>
+        </article>
+        <article class="bg-surface rounded-md border border-success p-gutter-lg shadow-sm">
+          <span class="font-label text-label-md text-on-success-container">Successfully Synchronized</span>
+          <p class="font-display text-display-lg text-on-surface tabular-nums mt-gutter-xs">42</p>
+          <p class="font-body text-body-sm text-on-surface-variant">Verified on cloud server this week</p>
+        </article>
+      </section>
+
+      <!-- Sync Queue Table -->
+      <section class="bg-surface rounded-md border border-outline-variant shadow-sm overflow-hidden">
+        <header class="p-gutter-lg border-b border-outline-variant">
+          <h1 class="font-headline text-title-lg text-on-surface">Synchronization Queue</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">Inspect pending, failed, and completed offline attendance batches.</p>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Batch ID</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Class &amp; Date</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Records</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Status</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">SYNC-8842</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Grade 6-A · Dec 11, 2026</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">35</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-danger-container text-on-danger-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">error</span><span>Failed</span></span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><button type="button" onclick="showToast(&#39;Retrying SYNC-8842...&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md">Retry Sync</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">SYNC-8849</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Grade 7-C · Dec 12, 2026</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">34</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_off</span><span>Pending</span></span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><button type="button" onclick="showToast(&#39;Uploading SYNC-8849...&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">Sync Now</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">SYNC-8831</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Grade 8-A · Dec 12, 2026</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">38</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_done</span><span>Synced</span></span></td>
+                <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface-variant">08:45 AM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm font-label text-label-lg">
+    <span class="material-symbols-outlined text-success" aria-hidden="true">check_circle</span>
+    <span id="toast-msg">Done</span>
+  </div>
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication — GramAttend</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#1D00A5',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#005236',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#855300',
+        'danger': '#F43F5E',
+        'on-danger': '#40000D',
+        'danger-container': '#FFF1F2',
+        'on-danger-container': '#92002A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top State Switcher Bar for Interactive Auth Preview -->
+  <nav aria-label="Authentication states" class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+        </span>
+        <span class="font-headline text-title-lg text-on-surface">GramAttend</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">Auth Suite</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-xs" id="auth-tabs" role="tablist">
+        <button type="button" role="tab" data-target="login" class="auth-tab px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">Sign In</button>
+        <button type="button" role="tab" data-target="forgot" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Forgot Password</button>
+        <button type="button" role="tab" data-target="register" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">School Registration</button>
+        <button type="button" role="tab" data-target="verify-email" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Email Verify</button>
+        <button type="button" role="tab" data-target="verify-otp" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Mobile OTP</button>
+        <button type="button" role="tab" data-target="pending" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Pending Approval</button>
+        <button type="button" role="tab" data-target="rejected" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Rejected</button>
+        <button type="button" role="tab" data-target="reset" class="auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md">Reset Password</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Auth Stage -->
+  <main class="flex-1 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-surface rounded-lg border border-outline-variant shadow-sm overflow-hidden">
+
+      <!-- Left Brand & Offline-First Trust Panel -->
+      <aside class="lg:col-span-5 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+            </span>
+            <div>
+              <p class="font-headline text-title-lg text-on-surface">GramAttend</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Offline-First Attendance Platform</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <h1 class="font-headline text-headline-lg text-on-surface text-balance">Reliable attendance for every classroom, online or offline.</h1>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">Built for multi-school districts, principals, teachers, and parents with automatic conflict-free synchronization.</p>
+          </div>
+
+          <ul class="flex flex-col gap-gutter-md">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-7 h-7 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_done</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-on-surface">Zero-loss offline capture</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Mark attendance without internet; records sync automatically when reconnected.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">verified_user</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-on-surface">Role-based access control</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Dedicated workspaces for Super Admins, School Admins, Teachers, and Parents.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">wifi</span>
+            <span>Network Online</span>
+          </span>
+          <span class="font-mono text-mono-md text-on-surface-variant">v2.4.0</span>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Auth Card -->
+      <section class="lg:col-span-7 p-gutter-xl flex flex-col justify-center">
+
+        <!-- 1. LOGIN VIEW -->
+        <div id="panel-login" class="auth-panel flex flex-col gap-gutter-lg max-w-md w-full mx-auto">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Sign in to GramAttend</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Access your school attendance workspace.</p>
+          </div>
+
+          <button type="button" onclick="showToast(&#39;Redirecting to Google Workspace SSO...&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">account_circle</span>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-md">
+            <div class="flex-1 h-px bg-outline-variant"></div>
+            <span class="font-label text-label-md text-on-surface-variant">or sign in with email</span>
+            <div class="flex-1 h-px bg-outline-variant"></div>
+          </div>
+
+          <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); showToast(&#39;Signed in successfully&#39;);">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email address</span>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-on-surface-variant pointer-events-none flex items-center" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-lg">mail</span>
+                </span>
+                <input type="email" value="ananya.rao@oakridgehigh.edu" placeholder="you@school.edu" class="w-full rounded border border-outline bg-surface pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              </div>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+                <button type="button" onclick="switchAuth(&#39;forgot&#39;)" class="font-label text-label-md text-primary hover:underline">Forgot password?</button>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-on-surface-variant pointer-events-none flex items-center" aria-hidden="true">
+                  <span class="material-symbols-outlined text-title-lg">lock</span>
+                </span>
+                <input id="login-pwd" type="password" value="••••••••••••" class="w-full rounded border border-outline bg-surface pl-10 pr-10 py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+                <button type="button" onclick="togglePwd(&#39;login-pwd&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-title-lg">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg transition-colors duration-state-change shadow-sm">
+              <span data-design-text-token="label-lg">Sign In to Dashboard</span>
+            </button>
+          </form>
+
+          <p class="font-body text-body-sm text-on-surface-variant text-center">
+            New institution? <button type="button" onclick="switchAuth(&#39;register&#39;)" class="font-label text-label-lg text-primary hover:underline">Register your school</button>
+          </p>
+        </div>
+
+        <!-- 2. FORGOT PASSWORD VIEW -->
+        <div id="panel-forgot" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Forgot your password?</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Enter your registered school email and we will send a 6-digit recovery link.</p>
+          </div>
+          <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); switchAuth(&#39;reset&#39;); showToast(&#39;Reset link sent to your email&#39;);">
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-on-surface">Registered email</span>
+              <input type="email" placeholder="principal@school.edu" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+            <button type="submit" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Send Reset Link</button>
+            <button type="button" onclick="switchAuth(&#39;login&#39;)" class="w-full px-gutter-md py-gutter-sm rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">Back to Sign In</button>
+          </form>
+        </div>
+
+        <!-- 3. SCHOOL REGISTRATION VIEW -->
+        <div id="panel-register" class="auth-panel hidden flex flex-col gap-gutter-md max-w-md w-full mx-auto">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Register a School</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Submit your school details for Super Admin verification.</p>
+          </div>
+          <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); switchAuth(&#39;verify-email&#39;); showToast(&#39;Registration submitted for verification&#39;);">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">School name</span>
+              <input type="text" placeholder="e.g. Oakridge International High" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface">School code / UDISE</span>
+                <input type="text" placeholder="SCH-2026-884" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface">Admin mobile</span>
+                <input type="tel" placeholder="+91 98765 43210" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              </label>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Administrator email</span>
+              <input type="email" placeholder="principal@oakridgehigh.edu" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+            <button type="submit" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Submit School Registration</button>
+            <p class="font-body text-body-sm text-on-surface-variant text-center">Already registered? <button type="button" onclick="switchAuth(&#39;login&#39;)" class="font-label text-label-lg text-primary hover:underline">Sign In</button></p>
+          </form>
+        </div>
+
+        <!-- 4. EMAIL VERIFICATION VIEW -->
+        <div id="panel-verify-email" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto text-center">
+          <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mx-auto">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mark_email_read</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Verify your email address</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">We sent a verification link to <strong class="text-on-surface">principal@oakridgehigh.edu</strong>. Confirm your email to continue to mobile OTP verification.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" onclick="switchAuth(&#39;verify-otp&#39;)" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Continue to Mobile Verification</button>
+            <button type="button" onclick="showToast(&#39;Verification email resent&#39;)" class="w-full px-gutter-md py-gutter-sm rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">Resend Email</button>
+          </div>
+        </div>
+
+        <!-- 5. MOBILE OTP VERIFICATION VIEW -->
+        <div id="panel-verify-otp" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Enter Mobile OTP</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Enter the 6-digit code sent via SMS to <span class="font-mono text-mono-md text-on-surface">+91 ••••• 43210</span>.</p>
+          </div>
+          <div class="grid grid-cols-6 gap-gutter-sm">
+            <input type="text" maxlength="1" value="4" aria-label="OTP digit 1" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+            <input type="text" maxlength="1" value="8" aria-label="OTP digit 2" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+            <input type="text" maxlength="1" value="2" aria-label="OTP digit 3" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+            <input type="text" maxlength="1" value="9" aria-label="OTP digit 4" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+            <input type="text" maxlength="1" value="1" aria-label="OTP digit 5" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+            <input type="text" maxlength="1" value="6" aria-label="OTP digit 6" class="text-center font-mono text-headline-md rounded border border-outline bg-surface py-gutter-sm focus:border-primary focus:ring-2 focus:ring-primary-container">
+          </div>
+          <div class="flex items-center justify-between text-body-sm">
+            <span class="text-on-surface-variant">Code expires in <span class="font-mono text-mono-md text-on-surface tabular-nums">01:42</span></span>
+            <button type="button" onclick="showToast(&#39;New OTP sent&#39;)" class="font-label text-label-md text-primary hover:underline">Resend OTP</button>
+          </div>
+          <button type="button" onclick="switchAuth(&#39;pending&#39;); showToast(&#39;Mobile verified&#39;)" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Verify &amp; Submit</button>
+        </div>
+
+        <!-- 6. PENDING APPROVAL VIEW -->
+        <div id="panel-pending" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto text-center">
+          <div class="w-12 h-12 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center mx-auto">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hourglass_top</span>
+          </div>
+          <div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md mb-gutter-sm">Pending Super Admin Review</span>
+            <h2 class="font-headline text-headline-md text-on-surface">School Registration Under Review</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Oakridge International High (<span class="font-mono text-mono-md">SCH-2026-884</span>) is awaiting Super Admin approval. You will receive an email once activated.</p>
+          </div>
+          <button type="button" onclick="switchAuth(&#39;login&#39;)" class="w-full px-gutter-md py-gutter-sm rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">Return to Sign In</button>
+        </div>
+
+        <!-- 7. REJECTED REGISTRATION VIEW -->
+        <div id="panel-rejected" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto text-center">
+          <div class="w-12 h-12 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center mx-auto">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cancel</span>
+          </div>
+          <div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-md mb-gutter-sm">Registration Rejected</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Verification Could Not Be Completed</h2>
+            <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">The submitted UDISE code did not match official district records. Please update your school registration details and re-submit.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" onclick="switchAuth(&#39;register&#39;)" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Re-apply with Updated Details</button>
+            <button type="button" onclick="switchAuth(&#39;login&#39;)" class="w-full px-gutter-md py-gutter-sm rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">Back to Sign In</button>
+          </div>
+        </div>
+
+        <!-- 8. PASSWORD RESET VIEW -->
+        <div id="panel-reset" class="auth-panel hidden flex flex-col gap-gutter-lg max-w-md w-full mx-auto">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Set a new password</h2>
+            <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Choose a strong password with at least 8 characters and one number.</p>
+          </div>
+          <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); switchAuth(&#39;login&#39;); showToast(&#39;Password updated. You can now sign in.&#39;)">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">New password</span>
+              <input type="password" placeholder="••••••••••••" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Confirm new password</span>
+              <input type="password" placeholder="••••••••••••" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+            <button type="submit" class="w-full px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg">Update Password</button>
+          </form>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="px-gutter-lg py-gutter-md text-center font-body text-body-sm text-on-surface-variant">
+    GramAttend Platform · Offline-First Multi-School Attendance Management
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm font-label text-label-lg">
+    <span class="material-symbols-outlined text-success" aria-hidden="true">check_circle</span>
+    <span id="toast-msg">Action completed</span>
+  </div>
+
+  <script>
+    function switchAuth(target) {
+      document.querySelectorAll('.auth-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + target).classList.remove('hidden');
+      document.querySelectorAll('.auth-tab').forEach(t => {
+        const active = t.dataset.target === target;
+        t.className = active
+          ? 'auth-tab px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md'
+          : 'auth-tab px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container font-label text-label-md';
+      });
+    }
+    document.querySelectorAll('.auth-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchAuth(btn.dataset.target));
+    });
+    function togglePwd(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>

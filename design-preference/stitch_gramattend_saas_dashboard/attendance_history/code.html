@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance History — GramAttend</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#1D00A5',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#005236',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#855300',
+        'danger': '#F43F5E',
+        'on-danger': '#40000D',
+        'danger-container': '#FFF1F2',
+        'on-danger-container': '#92002A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface border-r border-outline-variant min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="p-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span></span>
+        <span class="font-headline text-title-lg text-on-surface">GramAttend</span>
+      </div>
+      <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+        <div>
+          <p class="px-gutter-sm mb-gutter-xs font-label text-label-md text-on-surface-variant">Attendance</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../attendance-management/AttendanceManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span><span>Mark Attendance</span></a></li>
+            <li><a href="../attendance-history/AttendanceHistory.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span><span>History &amp; Audit</span></a></li>
+            <li><a href="../reports/DailyMonthlyReports.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span><span>Reports</span></a></li>
+            <li><a href="../offline-sync/OfflineSyncCenter.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">sync</span><span>Offline Sync</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+        <span>GramAttend</span>
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+        <span class="font-label text-label-lg text-on-surface">Attendance History &amp; Corrections</span>
+      </nav>
+      <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AR</div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-on-surface">Attendance History &amp; Audit Trail</h1>
+        <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Filter historical records, apply justified corrections, and review change logs.</p>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <section class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Search Student</span>
+          <input type="search" placeholder="Name or Roll ID..." class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Class</span>
+          <select class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+            <option>All Classes</option>
+            <option>Grade 8 — Section A</option>
+            <option>Grade 9 — Section B</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Date Range</span>
+          <input type="date" value="2026-12-11" class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-mono text-mono-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Status</span>
+          <select class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+            <option>All Statuses</option>
+            <option>Present</option>
+            <option>Absent</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- History Table + Audit Side Panel -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <div class="lg:col-span-8 bg-surface rounded-md border border-outline-variant shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Date</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Student</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Class</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Status</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Correction</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">Dec 11, 2026</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Kabir Deshmukh</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">Grade 8-A</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-danger-container text-on-danger-container font-label text-label-md">Absent</span></td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <button type="button" onclick="openCorrection(&#39;Kabir Deshmukh&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">Correct</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">Dec 11, 2026</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Aarav Patel</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">Grade 8-A</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Present</span></td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <button type="button" onclick="openCorrection(&#39;Aarav Patel&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">Correct</button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md">Dec 10, 2026</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md font-medium">Meera Krishnan</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">Grade 8-A</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Present (Corrected)</span></td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <button type="button" onclick="openCorrection(&#39;Meera Krishnan&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">Correct</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit History -->
+        <aside class="lg:col-span-4 bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">Correction Audit History</h2>
+          <ul class="flex flex-col gap-gutter-md divide-y divide-outline-variant">
+            <li class="pt-gutter-xs flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface">Meera Krishnan</span>
+                <span class="font-mono text-mono-md text-on-surface-variant">Dec 10, 09:42</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant">Changed <strong>Absent → Present</strong> by Priya Sharma</p>
+              <p class="font-body text-body-sm text-on-surface bg-surface-container-low p-gutter-sm rounded">Reason: School bus #4 arrived 20 mins late due to roadwork.</p>
+            </li>
+            <li class="pt-gutter-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface">Rohan Kulkarni</span>
+                <span class="font-mono text-mono-md text-on-surface-variant">Dec 08, 11:15</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant">Changed <strong>Present → Absent</strong> by Dr. Ananya Rao</p>
+              <p class="font-body text-body-sm text-on-surface bg-surface-container-low p-gutter-sm rounded">Reason: Early medical dismissal approved by parent.</p>
+            </li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Correction Reason Dialog -->
+  <dialog id="correction-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl p-0 w-full max-w-lg backdrop:bg-on-surface/40">
+    <header class="flex items-start justify-between gap-gutter-md p-gutter-lg border-b border-outline-variant">
+      <div>
+        <h2 class="font-title text-title-lg text-on-surface">Correct Attendance — <span id="corr-student">Student</span></h2>
+        <p class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">All corrections are permanently recorded in the audit log.</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;correction-dialog&#39;).close()" aria-label="Close dialog" class="w-8 h-8 rounded flex items-center justify-center hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+    </header>
+    <div class="p-gutter-lg flex flex-col gap-gutter-md">
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">New Status</span>
+        <select class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          <option>Present</option>
+          <option>Absent</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">Correction Reason (Required)</span>
+        <textarea rows="3" placeholder="Explain why this attendance record is being updated..." class="rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md"></textarea>
+      </label>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-surface-container-low border-t border-outline-variant">
+      <button type="button" onclick="document.getElementById(&#39;correction-dialog&#39;).close()" class="px-gutter-md py-gutter-sm rounded border border-outline bg-surface text-on-surface font-label text-label-lg">Cancel</button>
+      <button type="button" onclick="document.getElementById(&#39;correction-dialog&#39;).close(); showToast(&#39;Correction saved to audit log&#39;)" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg">Save Correction</button>
+    </footer>
+  </dialog>
+
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm font-label text-label-lg">
+    <span class="material-symbols-outlined text-success" aria-hidden="true">check_circle</span>
+    <span id="toast-msg">Done</span>
+  </div>
+  <script>
+    function openCorrection(name) {
+      document.getElementById('corr-student').textContent = name;
+      document.getElementById('correction-dialog').showModal();
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>

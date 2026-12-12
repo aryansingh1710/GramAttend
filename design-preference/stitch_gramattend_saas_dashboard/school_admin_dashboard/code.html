@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Admin Dashboard — GramAttend</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF2FF',
+        'on-primary-container': '#1D00A5',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#005236',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#855300',
+        'danger': '#F43F5E',
+        'on-danger': '#40000D',
+        'danger-container': '#FFF1F2',
+        'on-danger-container': '#92002A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface border-r border-outline-variant min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="p-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface">GramAttend</span>
+        </div>
+        <button type="button" aria-label="Collapse sidebar" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_open</span>
+        </button>
+      </div>
+
+      <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+        <div>
+          <p class="px-gutter-sm mb-gutter-xs font-label text-label-md text-on-surface-variant">Dashboards</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../super-admin-dashboard/SuperAdminDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span><span>Super Admin</span></a></li>
+            <li><a href="../school-admin-dashboard/SchoolAdminDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">domain</span><span>School Admin</span></a></li>
+            <li><a href="../teacher-dashboard/TeacherDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">cast_for_education</span><span>Teacher</span></a></li>
+            <li><a href="../parent-dashboard/ParentDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">family_restroom</span><span>Parent</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="px-gutter-sm mb-gutter-xs font-label text-label-md text-on-surface-variant">Attendance</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../attendance-management/AttendanceManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">fact_check</span><span>Mark Attendance</span></a></li>
+            <li><a href="../attendance-history/AttendanceHistory.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span><span>History &amp; Audit</span></a></li>
+            <li><a href="../reports/DailyMonthlyReports.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span><span>Reports</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="px-gutter-sm mb-gutter-xs font-label text-label-md text-on-surface-variant">Operations</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../offline-sync/OfflineSyncCenter.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">sync</span><span>Offline Sync</span></span><span class="px-gutter-xs py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">3</span></a></li>
+            <li><a href="../student-management/StudentManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span><span>Students</span></a></li>
+            <li><a href="../teacher-management/TeacherManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">badge</span><span>Teachers</span></a></li>
+            <li><a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span><span>Settings</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-gutter-md border-t border-outline-variant">
+      <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-md">
+        <span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_done</span>
+        <span>Online · Synced 2m ago</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+          <span>GramAttend</span>
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-lg text-on-surface">School Admin Dashboard</span>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <select aria-label="Select school" class="rounded border border-outline bg-surface px-gutter-sm py-gutter-xs font-label text-label-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container">
+          <option>Oakridge International High</option>
+          <option>Oakridge Primary Wing</option>
+        </select>
+        <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline-variant">
+          <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AR</div>
+          <div class="hidden md:block">
+            <p class="font-label text-label-md text-on-surface">Dr. Ananya Rao</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Principal</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Page Header + Quick Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Oakridge International High</h1>
+          <p class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Daily attendance overview for Saturday, Dec 12, 2026.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="../student-management/StudentManagement.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+            <span>Add Student</span>
+          </a>
+          <a href="../teacher-management/TeacherManagement.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+            <span>Invite Teacher</span>
+          </a>
+          <a href="../reports/DailyMonthlyReports.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg shadow-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">download</span>
+            <span>Export Daily Report</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+        <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Total Students</span>
+          <p class="font-display text-display-lg text-on-surface tabular-nums">1,246</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Across 32 classes</span>
+        </article>
+        <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Total Teachers</span>
+          <p class="font-display text-display-lg text-on-surface tabular-nums">64</p>
+          <span class="font-body text-body-sm text-on-success-container">62 active today</span>
+        </article>
+        <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Today&#39;s Present</span>
+          <p class="font-display text-display-lg text-on-success-container tabular-nums">1,182</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Morning roll complete</span>
+        </article>
+        <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Today&#39;s Absent</span>
+          <p class="font-display text-display-lg text-on-danger-container tabular-nums">64</p>
+          <span class="font-body text-body-sm text-on-surface-variant">42 notified to parents</span>
+        </article>
+        <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Attendance Rate</span>
+          <p class="font-display text-display-lg text-primary tabular-nums">94.8%</p>
+          <span class="inline-flex w-fit px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">+1.2% vs avg</span>
+        </article>
+      </section>
+
+      <!-- Trends & Class-Wise Breakdown -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <!-- Attendance Trends -->
+        <article class="lg:col-span-7 bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <div>
+              <h2 class="font-headline text-title-lg text-on-surface">Attendance Trends (This Month)</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Daily present percentage across all grades</p>
+            </div>
+            <span class="font-label text-label-md text-on-surface-variant">Dec 1 – Dec 12</span>
+          </header>
+          <div class="grid grid-cols-6 gap-gutter-md items-end h-44 pt-gutter-md border-b border-outline-variant pb-gutter-sm">
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md tabular-nums">93%</span><div class="w-full max-w-[36px] bg-primary rounded-t h-[82%]"></div><span class="font-label text-label-md text-on-surface-variant">Dec 7</span></div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md tabular-nums">94%</span><div class="w-full max-w-[36px] bg-primary rounded-t h-[86%]"></div><span class="font-label text-label-md text-on-surface-variant">Dec 8</span></div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md tabular-nums">95%</span><div class="w-full max-w-[36px] bg-primary rounded-t h-[90%]"></div><span class="font-label text-label-md text-on-surface-variant">Dec 9</span></div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md tabular-nums">92%</span><div class="w-full max-w-[36px] bg-secondary rounded-t h-[79%]"></div><span class="font-label text-label-md text-on-surface-variant">Dec 10</span></div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md tabular-nums">94%</span><div class="w-full max-w-[36px] bg-primary rounded-t h-[85%]"></div><span class="font-label text-label-md text-on-surface-variant">Dec 11</span></div>
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end"><span class="font-label text-label-md text-on-success-container tabular-nums">94.8%</span><div class="w-full max-w-[36px] bg-success rounded-t h-[91%]"></div><span class="font-label text-label-md text-on-surface">Today</span></div>
+          </div>
+        </article>
+
+        <!-- Recent Activity -->
+        <article class="lg:col-span-5 bg-surface rounded-md border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 class="font-headline text-title-lg text-on-surface">Recent Activity</h2>
+            <a href="../attendance-history/AttendanceHistory.html" class="font-label text-label-md text-primary hover:underline">View Audit Log</a>
+          </header>
+          <ul class="flex flex-col gap-gutter-md divide-y divide-outline-variant">
+            <li class="pt-gutter-xs flex items-start justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-sm text-on-surface"><strong>Priya Sharma</strong> submitted Grade 8-A attendance</p>
+                <p class="font-body text-body-sm text-on-surface-variant">36 Present · 2 Absent</p>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface-variant shrink-0">09:12 AM</span>
+            </li>
+            <li class="pt-gutter-md flex items-start justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-sm text-on-surface"><strong>Rahul Verma</strong> synced offline batch for Grade 9-B</p>
+                <p class="font-body text-body-sm text-on-surface-variant">38 records uploaded</p>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface-variant shrink-0">09:05 AM</span>
+            </li>
+            <li class="pt-gutter-md flex items-start justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-sm text-on-surface"><strong>Meera Nair</strong> corrected 1 record in Grade 6-C</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Reason: Late bus arrival</p>
+              </div>
+              <span class="font-mono text-mono-md text-on-surface-variant shrink-0">08:50 AM</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- Class-Wise Attendance Table -->
+      <section class="bg-surface rounded-md border border-outline-variant shadow-sm overflow-hidden">
+        <header class="p-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <div>
+            <h2 class="font-headline text-title-lg text-on-surface">Class-Wise Attendance Today</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Live submission and sync status across homerooms.</p>
+          </div>
+          <a href="../attendance-management/AttendanceManagement.html" class="font-label text-label-lg text-primary hover:underline">Open Attendance Sheet</a>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Class</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Class Teacher</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Present</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Absent</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Rate</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Sync Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface font-medium">Grade 8 — Section A</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Priya Sharma</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">36</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">2</td>
+                <td class="px-gutter-md py-gutter-sm text-right font-medium tabular-nums">94.7%</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_done</span><span>Synced</span></span></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface font-medium">Grade 9 — Section B</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Rahul Verma</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">38</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">3</td>
+                <td class="px-gutter-md py-gutter-sm text-right font-medium tabular-nums">92.7%</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_off</span><span>Pending Offline</span></span></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface font-medium">Grade 10 — Section A</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Kavita Iyer</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">40</td>
+                <td class="px-gutter-md py-gutter-sm text-right tabular-nums">0</td>
+                <td class="px-gutter-md py-gutter-sm text-right font-medium tabular-nums">100.0%</td>
+                <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="material-symbols-outlined text-label-lg" aria-hidden="true">cloud_done</span><span>Synced</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

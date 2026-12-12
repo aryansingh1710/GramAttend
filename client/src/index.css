@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-background: 248 250 252;
+    --color-surface: 255 255 255;
+    --color-surface-container-low: 248 250 252;
+    --color-surface-container: 241 245 249;
+    --color-surface-container-high: 226 232 240;
+    --color-on-surface: 15 23 42;
+    --color-on-surface-variant: 71 85 105;
+    --color-outline: 203 213 225;
+    --color-outline-variant: 226 232 240;
+    --color-primary: 79 70 229;
+    --color-on-primary: 255 255 255;
+    --color-primary-container: 238 242 255;
+    --color-on-primary-container: 29 0 165;
+    --color-secondary: 37 99 235;
+    --color-secondary-container: 219 225 255;
+    --color-on-secondary-container: 0 42 120;
+    --color-success: 16 185 129;
+    --color-success-container: 236 253 245;
+    --color-on-success-container: 0 82 54;
+    --color-warning: 245 158 11;
+    --color-warning-container: 255 251 235;
+    --color-on-warning-container: 133 83 0;
+    --color-error: 244 63 94;
+    --color-error-container: 255 241 242;
+    --color-on-error-container: 146 0 42;
+  }
+
+  html {
+    min-height: 100%;
+    background: rgb(var(--color-background));
+  }
+
+  body {
+    min-height: 100vh;
+    @apply bg-background text-on-surface font-sans antialiased;
+  }
+
+  * {
+    scrollbar-color: rgb(var(--color-on-surface) / 0.24) transparent;
+  }
+
+  ::selection {
+    color: rgb(var(--color-on-surface));
+    background: rgb(var(--color-primary) / 0.2);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
