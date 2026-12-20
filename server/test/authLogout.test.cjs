@@ -4,11 +4,13 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const app = require('../src/app');
 const User = require('../src/models/User');
+const School = require('../src/models/School');
 const { hashPassword } = require('../src/utils/password');
 
 const originalFindById = User.findById;
 const originalFindOne = User.findOne;
 const originalFindOneAndUpdate = User.findOneAndUpdate;
+const originalSchoolFindById = School.findById;
 const originalJwtSecret = process.env.JWT_SECRET;
 const testSecret = 'test-only-auth-logout-secret-at-least-32-bytes-long';
 const password = 'LogoutTestAa1!Password';
@@ -17,6 +19,10 @@ let server;
 let baseUrl;
 let users = [];
 let updateCalls = 0;
+
+function allowApprovedSchools() {
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
+}
 
 function makeQuery(resolve) {
   return {
@@ -30,6 +36,7 @@ function makeQuery(resolve) {
 }
 
 function setupDatabase(records) {
+  allowApprovedSchools();
   users = records;
   updateCalls = 0;
 
@@ -127,6 +134,7 @@ after(async () => {
   User.findById = originalFindById;
   User.findOne = originalFindOne;
   User.findOneAndUpdate = originalFindOneAndUpdate;
+  School.findById = originalSchoolFindById;
   if (originalJwtSecret === undefined) {
     delete process.env.JWT_SECRET;
   } else {
@@ -138,6 +146,7 @@ afterEach(() => {
   User.findById = originalFindById;
   User.findOne = originalFindOne;
   User.findOneAndUpdate = originalFindOneAndUpdate;
+  allowApprovedSchools();
 });
 
 test('logout increments tokenVersion once, rejects the old JWT, and permits a fresh login', async () => {
@@ -168,6 +177,71 @@ test('logout increments tokenVersion once, rejects the old JWT, and permits a fr
     freshLogin.body.token
   );
   assert.equal(freshTokenResponse.status, 200);
+});
+
+test('school approval middleware blocks pending schools, allows legacy records, and leaves Super Admin platform access intact', async () => {
+  const admin = await makeAdmin();
+  setupDatabase([admin]);
+  let schoolRow = { approvalStatus: 'PENDING' };
+  School.findById = (id) => ({ select() { return this; }, lean: async () => id.toString() === admin.schoolId.toString() ? schoolRow : null });
+  const pending = await request('GET', '/api/auth/me', tokenFor(admin));
+  assert.equal(pending.status, 403);
+  assert.equal(pending.body.code, 'SCHOOL_ACCESS_BLOCKED');
+
+  schoolRow = {};
+  const legacy = await request('GET', '/api/auth/me', tokenFor(admin));
+  assert.equal(legacy.status, 200);
+
+  const superAdmin = await makeAdmin({ role: 'SUPER_ADMIN', schoolId: undefined });
+  setupDatabase([superAdmin]);
+  School.findById = () => { throw new Error('Super Admin must not need school lookup'); };
+  const platform = await request('GET', '/api/auth/me', tokenFor(superAdmin));
+  assert.equal(platform.status, 200);
+});
+
+test('inactive unactivated initial admins cannot log in or use a signed JWT', async () => {
+  for (const state of [
+    { isActive: false, isActivated: false },
+    { isActive: true, isActivated: false }, // legacy in-flight application
+  ]) {
+    const admin = await makeAdmin(state);
+    setupDatabase([admin]);
+
+    const login = await request('POST', '/api/auth/login', undefined, { email: admin.email, password });
+    assert.equal(login.status, 401);
+    assert.equal(Object.hasOwn(login.body, 'token'), false);
+
+    const protectedResponse = await request('GET', '/api/auth/me', tokenFor(admin));
+    assert.equal(protectedResponse.status, 401);
+    assert.equal(updateCalls, 0);
+  }
+});
+
+test('deactivated Parent JWT is rejected before Parent APIs run', async () => {
+  const parent = await makeAdmin({ role: 'PARENT' });
+  setupDatabase([parent]);
+  parent.isActive = false;
+  const response = await request('GET', '/api/parents/children', tokenFor(parent));
+  assert.equal(response.status, 401);
+  assert.equal(response.body.status, 'error');
+});
+
+test('Parent can log in but is blocked from Parent APIs until the forced password change', async () => {
+  const parent = await makeAdmin({ role: 'PARENT', mustChangePassword: true });
+  setupDatabase([parent]);
+  const login = await request('POST', '/api/auth/login', undefined, { email: parent.email, password });
+  assert.equal(login.status, 200);
+  assert.equal(login.body.user.mustChangePassword, true);
+  const restricted = await request('GET', '/api/parents/children', login.body.token);
+  assert.equal(restricted.status, 403);
+  assert.equal(restricted.body.code, 'PASSWORD_CHANGE_REQUIRED');
+});
+
+test('School Admin cannot access Super Admin application review APIs directly', async () => {
+  const admin = await makeAdmin();
+  setupDatabase([admin]);
+  const response = await request('GET', '/api/super-admin/applications', tokenFor(admin));
+  assert.equal(response.status, 403);
 });
 
 test('missing tokenVersion logs in as version zero and logout initializes it to one', async () => {

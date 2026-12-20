@@ -9,6 +9,7 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const app = require('../src/app');
 const User = require('../src/models/User');
+const School = require('../src/models/School');
 const Class = require('../src/models/Class');
 const { comparePassword, hashPassword } = require('../src/utils/password');
 
@@ -17,6 +18,7 @@ const originalUserFindById = User.findById;
 const originalUserFindOne = User.findOne;
 const originalUserCreate = User.create;
 const originalUserFindOneAndUpdate = User.findOneAndUpdate;
+const originalSchoolFindById = School.findById;
 const originalClassFind = Class.find;
 const originalJwtSecret = process.env.JWT_SECRET;
 const secret = 'test-only-teacher-routes-jwt-secret-32-bytes';
@@ -129,6 +131,7 @@ function makeQuery(resolve) {
 }
 
 function setupDatabase(records) {
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
   users = records;
   User.findById = (id) =>
     makeQuery(() => users.find((record) => idString(record._id) === idString(id)));
@@ -232,6 +235,7 @@ after(async () => {
   } else {
     process.env.JWT_SECRET = originalJwtSecret;
   }
+  School.findById = originalSchoolFindById;
 });
 
 afterEach(() => {
@@ -240,6 +244,7 @@ afterEach(() => {
   User.findOne = originalUserFindOne;
   User.create = originalUserCreate;
   User.findOneAndUpdate = originalUserFindOneAndUpdate;
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
   Class.find = originalClassFind;
 });
 

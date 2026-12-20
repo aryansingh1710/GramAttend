@@ -80,6 +80,10 @@ export function AuthProvider({ children }) {
           setUser(data.user);
           setIsSessionVerified(true);
           setIsOfflineSession(false);
+        } else if (status === 403 && error?.response?.data?.code === 'PASSWORD_CHANGE_REQUIRED' && cachedUser) {
+          setUser(cachedUser);
+          setIsSessionVerified(false);
+          setIsOfflineSession(false);
         } else {
           clearAuthStorage();
           setUser(null);

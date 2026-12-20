@@ -6,6 +6,7 @@ const { connectDB } = require('../src/config/db');
 const School = require('../src/models/School');
 const User = require('../src/models/User');
 const { hashPassword } = require('../src/utils/password');
+const { ROLES } = require('../src/constants/roles');
 
 const TARGET_SCHOOL_CODE = 'GRAMDEMO001';
 
@@ -63,7 +64,7 @@ async function createAdmin() {
       email,
       phone,
       password: hashedPassword,
-      role: 'ADMIN',
+      role: ROLES.SCHOOL_ADMIN,
       schoolId: school._id,
       assignedClasses: [],
       isActive: true,

@@ -10,6 +10,9 @@ const DUPLICATE_ATTENDANCE_ERROR = 'Attendance already exists for this student a
 const activeSyncs = new Map();
 
 export function syncAttendanceNow(user, { retryDuplicateConflicts = false } = {}) {
+  if (user?.role !== 'TEACHER') {
+    return Promise.reject(new Error('Only an authenticated teacher can sync attendance.'));
+  }
   if (!user?.id || !user?.schoolId) {
     return Promise.reject(new Error('Authenticated user and school context are required to sync attendance.'));
   }

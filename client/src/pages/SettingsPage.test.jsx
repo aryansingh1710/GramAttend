@@ -88,4 +88,20 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Please sign in again.');
     expect(getRecordsMock).not.toHaveBeenCalled();
   });
+
+  it('shows legacy Admin offline rows for review without exposing sync controls or mutating storage', async () => {
+    const legacyAdmin = { ...user, role: 'ADMIN', name: 'School Admin' };
+    const legacyRows = [
+      { clientRecordId: 'legacy-1', date: '2026-12-10', studentId: 'student-1', classId: 'class-1', status: 'PRESENT', syncStatus: 'PENDING' },
+    ];
+    useAuthMock.mockReturnValue({ user: legacyAdmin });
+    getRecordsMock.mockResolvedValue(legacyRows);
+    renderSettings();
+
+    expect(await screen.findByText('Unresolved offline attendance')).toBeInTheDocument();
+    expect(screen.getByText(/role-at-creation is not recorded/i)).toBeInTheDocument();
+    expect(screen.getByText(/legacy-1/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Open Sync Center' })).not.toBeInTheDocument();
+    expect(legacyRows[0]).toEqual(expect.objectContaining({ syncStatus: 'PENDING', status: 'PRESENT' }));
+  });
 });

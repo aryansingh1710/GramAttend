@@ -4,11 +4,13 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const app = require('../src/app');
 const User = require('../src/models/User');
+const School = require('../src/models/School');
 const Class = require('../src/models/Class');
 const Student = require('../src/models/Student');
 const Attendance = require('../src/models/Attendance');
 
 const originalFindById = User.findById;
+const originalSchoolFindById = School.findById;
 const originalClassFind = Class.find;
 const originalClassFindOne = Class.findOne;
 const originalClassCreate = Class.create;
@@ -174,10 +176,12 @@ after(async () => {
   } else {
     process.env.JWT_SECRET = originalJwtSecret;
   }
+  School.findById = originalSchoolFindById;
 });
 
 afterEach(() => {
   User.findById = originalFindById;
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
   Class.find = originalClassFind;
   Class.findOne = originalClassFindOne;
   Class.create = originalClassCreate;
@@ -193,6 +197,7 @@ afterEach(() => {
 });
 
 function setupDatabase(user) {
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
   activeUser = {
     _id: userId,
     isActive: true,

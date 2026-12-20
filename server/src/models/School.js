@@ -47,6 +47,32 @@ const schoolSchema = new mongoose.Schema(
       type: String,
       default: 'Asia/Kolkata',
     },
+    approvalStatus: {
+      type: String,
+      enum: ['PENDING', 'APPROVED', 'REJECTED'],
+      // Existing MongoDB documents without this field are treated as approved by the approval listing.
+      default: 'PENDING',
+      index: true,
+    },
+    approvalHistory: {
+      type: [
+        new mongoose.Schema(
+          {
+            decision: { type: String, enum: ['APPROVED', 'REJECTED'], required: true },
+            reason: { type: String, trim: true, maxlength: 500 },
+            actedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+            actedAt: { type: Date, required: true },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
+    approvedAt: { type: Date },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    rejectedAt: { type: Date },
+    rejectedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    rejectionReason: { type: String, trim: true, maxlength: 500 },
     isActive: {
       type: Boolean,
       default: true,

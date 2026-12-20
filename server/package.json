@@ -8,6 +8,8 @@
     "start": "node server.js",
     "create:super-admin": "node scripts/createSuperAdmin.js",
     "promote:super-admin": "node scripts/promoteSuperAdmin.js",
+    "test:integration:smoke": "node scripts/mongodbIntegrationSmoke.js",
+    "test:integration": "node scripts/runIntegrationTests.cjs",
     "test": "node --test"
   },
   "dependencies": {

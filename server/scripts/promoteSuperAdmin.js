@@ -4,6 +4,8 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const { connectDB } = require('../src/config/db');
 const User = require('../src/models/User');
+const { ROLES } = require('../src/constants/roles');
+const { promoteAccount, PromotionConflictError } = require('../src/utils/superAdminPromotion');
 
 function normalizeEmail(value) {
   if (typeof value !== 'string') return '';
@@ -67,32 +69,23 @@ async function promoteSuperAdmin() {
       process.exitCode = 1;
       return;
     }
-    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
-      console.error('Only an existing ADMIN account can be promoted.');
+    if (user.role !== ROLES.ADMIN && user.role !== ROLES.SCHOOL_ADMIN && user.role !== ROLES.SUPER_ADMIN) {
+      console.error('Only an existing school administrator account can be promoted.');
       process.exitCode = 1;
       return;
     }
-    if (user.role === 'SUPER_ADMIN' && !user.schoolId) {
+    if (user.role === ROLES.SUPER_ADMIN && !user.schoolId) {
       console.log('This account is already a platform Super Admin.');
       return;
     }
 
-    const currentVersion = user.tokenVersion === undefined ? 0 : user.tokenVersion;
-    if (!Number.isSafeInteger(currentVersion) || currentVersion < 0 || currentVersion === Number.MAX_SAFE_INTEGER) {
-      console.error('The account token version is invalid; no changes were made.');
-      process.exitCode = 1;
-      return;
-    }
-
-    user.role = 'SUPER_ADMIN';
-    user.schoolId = undefined;
-    user.assignedClasses = [];
-    user.tokenVersion = currentVersion + 1;
-    await user.save();
+    await promoteAccount(User, user);
 
     console.log('Account promoted to SUPER_ADMIN. Sign in again to continue.');
   } catch (error) {
-    console.error('Failed to promote account:', error.message);
+    console.error(error instanceof PromotionConflictError
+      ? error.message
+      : 'Failed to promote account. No account fields were changed.');
     process.exitCode = 1;
   } finally {
     if (mongoose.connection.readyState !== 0) {

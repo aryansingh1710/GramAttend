@@ -1,8 +1,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { validateJwtSecret } = require('../config/jwtConfig');
+const { normalizeRole } = require('../constants/roles');
+const { hasApprovedSchoolAccess } = require('../utils/schoolAccess');
 
-async function authenticate(req, res, next, allowPasswordChangeOnly = false) {
+async function authenticate(req, res, next, { allowPasswordChangeOnly = false, allowUnapprovedLogout = false } = {}) {
   const authHeader = req.headers && req.headers.authorization;
 
   if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
@@ -51,7 +53,7 @@ async function authenticate(req, res, next, allowPasswordChangeOnly = false) {
   try {
     const user = await User.findById(userId).select('-password');
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.isActivated === false) {
       return res.status(401).json({
         status: 'error',
         message: 'Not authorized, user not found or inactive.',
@@ -74,7 +76,7 @@ async function authenticate(req, res, next, allowPasswordChangeOnly = false) {
 
     req.user = {
       id: user._id.toString(),
-      role: user.role,
+      role: normalizeRole(user.role),
       schoolId: user.schoolId ? user.schoolId.toString() : undefined,
       assignedClasses: Array.isArray(user.assignedClasses)
         ? user.assignedClasses.map((id) => id.toString())
@@ -82,6 +84,14 @@ async function authenticate(req, res, next, allowPasswordChangeOnly = false) {
       mustChangePassword: user.mustChangePassword === true,
       tokenVersion: decoded.tokenVersion,
     };
+
+    if (!allowUnapprovedLogout && !(await hasApprovedSchoolAccess(user))) {
+      return res.status(403).json({
+        status: 'error',
+        code: 'SCHOOL_ACCESS_BLOCKED',
+        message: 'School access is not available.',
+      });
+    }
 
     if (req.user.mustChangePassword && !allowPasswordChangeOnly) {
       return res.status(403).json({
@@ -102,11 +112,11 @@ function protect(req, res, next) {
 }
 
 function protectPasswordChange(req, res, next) {
-  return authenticate(req, res, next, true);
+  return authenticate(req, res, next, { allowPasswordChangeOnly: true });
 }
 
 function protectLogout(req, res, next) {
-  return authenticate(req, res, next, true);
+  return authenticate(req, res, next, { allowPasswordChangeOnly: true, allowUnapprovedLogout: true });
 }
 
 module.exports = { protect, protectPasswordChange, protectLogout };

@@ -4,6 +4,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { BrandMark } from '../components/ui/BrandMark';
 import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 
 function getSafeRedirectPath(location) {
   const target = location.state?.from?.pathname;
@@ -92,6 +93,7 @@ export function LoginPage() {
                 {logoutNotice}
               </div>
             )}
+            {location.state?.notice && <div role="status" className="rounded-lg border border-success/30 bg-success-container px-3.5 py-2.5 text-sm">{location.state.notice}</div>}
             {errorMessage && (
               <div
                 role="alert"
@@ -161,6 +163,7 @@ export function LoginPage() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
+          <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm"><Link className="text-primary underline" to="/register-school">Register a school</Link><Link className="text-primary underline" to="/application-status">Check application status</Link></div>
         </Card>
       </div>
     </main>

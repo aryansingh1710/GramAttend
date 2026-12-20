@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { getAttendanceForUserAndSchool, SYNC_STATUSES } from '../db/indexedDb';
+import { normalizeRole, ROLES } from '../auth/roles';
 
 function formatTime(value) {
   if (!value || !Number.isFinite(Date.parse(value))) return 'Not available yet';
@@ -41,7 +42,7 @@ export function SettingsPage() {
   const [attempt, setAttempt] = useState(0);
 
   const loadSettings = useCallback(async () => {
-    if (user?.role === 'SUPER_ADMIN' && user?.id) {
+    if ((user?.role === ROLES.SUPER_ADMIN || user?.role === ROLES.PARENT) && user?.id) {
       setRecords([]);
       setStorageAvailable(null);
       setStorageEstimate(null);
@@ -100,6 +101,7 @@ export function SettingsPage() {
     .map((record) => record.syncedAt)
     .sort()
     .at(-1);
+  const schoolAdmin = normalizeRole(user?.role) === ROLES.SCHOOL_ADMIN;
 
   return (
     <div className="space-y-6">
@@ -108,13 +110,13 @@ export function SettingsPage() {
           <Detail label="Name" value={user?.name} />
           <Detail label="Email" value={user?.email} />
           <Detail label="Phone" value={user?.phone} />
-          <Detail label="Role" value={user?.role === 'SUPER_ADMIN' ? 'Super Admin' : user?.role === 'ADMIN' ? 'School Admin' : user?.role === 'TEACHER' ? 'Teacher' : user?.role} />
-          <Detail label="School ID" value={user?.schoolId || (user?.role === 'SUPER_ADMIN' ? 'Platform-wide account' : undefined)} />
+          <Detail label="Role" value={normalizeRole(user?.role) === ROLES.SCHOOL_ADMIN ? 'School Admin' : user?.role === ROLES.SUPER_ADMIN ? 'Super Admin' : user?.role === ROLES.PARENT ? 'Parent' : user?.role === ROLES.TEACHER ? 'Teacher' : user?.role} />
+          <Detail label="School ID" value={user?.schoolId || (user?.role === ROLES.SUPER_ADMIN ? 'Platform-wide account' : undefined)} />
         </dl>
       </Card>
 
-      {user?.role === 'SUPER_ADMIN' ? (
-        <Card title="Platform account" subtitle="This account has platform-wide access and is not assigned to a school's local attendance store." />
+      {user?.role === ROLES.SUPER_ADMIN || user?.role === ROLES.PARENT ? (
+        <Card title={user?.role === ROLES.PARENT ? 'Parent account' : 'Platform account'} subtitle={user?.role === ROLES.PARENT ? 'Parent access is online and limited to linked children.' : "This account has platform-wide access and is not assigned to a school's local attendance store."} />
       ) : <Card title="This device" subtitle="Attendance is saved in this browser so marking can continue offline.">
         <div className="mb-4 flex flex-wrap gap-2">
           <StatusBadge status={online ? 'online' : 'offline'} />
@@ -143,12 +145,27 @@ export function SettingsPage() {
           </dl>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to="/sync" className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90">Open Sync Center</Link>
+          {user?.role === ROLES.TEACHER && <Link to="/sync" className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90">Open Sync Center</Link>}
           <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)} disabled={loading}>Refresh device status</Button>
         </div>
       </Card>}
 
-      {user?.role !== 'SUPER_ADMIN' && (
+      {schoolAdmin && !loading && !error && unsynced > 0 && (
+        <Card title="Unresolved offline attendance" subtitle="These records stay on this device until reviewed.">
+          <p className="mb-3 text-sm text-on-surface-variant">Role-at-creation is not recorded for older offline entries. They cannot be safely attributed to a teacher, transferred, or synced from this account. Keep this browser data intact while the school resolves them.</p>
+          <ul className="space-y-2">
+            {records.filter((record) => record.syncStatus !== SYNC_STATUSES.SYNCED).map((record) => (
+              <li key={record.clientRecordId} className="rounded-lg border border-outline-variant p-3 text-sm">
+                <span className="font-semibold">{record.date || 'Date unavailable'}</span>
+                {' · '}{record.status || 'Status unavailable'}{' · '}{record.syncStatus}
+                <span className="block break-all text-xs text-on-surface-variant">Record {record.clientRecordId || 'ID unavailable'} · Student {record.studentId || 'unknown'} · Class {record.classId || 'unknown'}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {user?.role !== ROLES.SUPER_ADMIN && user?.role !== ROLES.PARENT && (
         <p className="text-xs leading-relaxed text-on-surface/60">
           Browser storage can be removed by device settings or browser cleanup. Synchronize attendance regularly to keep a server-confirmed copy.
         </p>

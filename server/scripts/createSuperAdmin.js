@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const { connectDB } = require('../src/config/db');
 const User = require('../src/models/User');
 const { hashPassword } = require('../src/utils/password');
+const { ROLES } = require('../src/constants/roles');
 
 function normalizeEmail(value) {
   if (typeof value !== 'string') return '';
@@ -75,12 +76,12 @@ async function createSuperAdmin() {
     if (phone) accountLookup.push({ phone });
     const matches = await User.find({ $or: accountLookup }).limit(2);
     if (matches.length > 0) {
-      if (matches.length === 1 && matches[0].role === 'SUPER_ADMIN') {
+      if (matches.length === 1 && matches[0].role === ROLES.SUPER_ADMIN) {
         console.log('A Super Admin account already exists for this identifier.');
         return;
       }
-      if (matches.length === 1 && matches[0].role === 'ADMIN') {
-        console.error('An ADMIN account already exists for this identifier. Use npm run promote:super-admin instead.');
+      if (matches.length === 1 && [ROLES.ADMIN, ROLES.SCHOOL_ADMIN].includes(matches[0].role)) {
+        console.error('A school administrator account already exists for this identifier. Use npm run promote:super-admin instead.');
         process.exitCode = 1;
         return;
       }
@@ -95,7 +96,7 @@ async function createSuperAdmin() {
       ...(email ? { email } : {}),
       ...(phone ? { phone } : {}),
       password: hashedPassword,
-      role: 'SUPER_ADMIN',
+      role: ROLES.SUPER_ADMIN,
       assignedClasses: [],
       isActive: true,
       tokenVersion: 0,

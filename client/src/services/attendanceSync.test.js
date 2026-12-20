@@ -21,7 +21,7 @@ vi.mock('../api/attendanceApi', () => ({ syncAttendanceRecords: syncAttendanceRe
 
 import { syncAttendanceNow } from './attendanceSync';
 
-const user = { id: 'user-1', schoolId: 'school-1' };
+const user = { id: 'user-1', schoolId: 'school-1', role: 'TEACHER' };
 const record = {
   clientRecordId: 'record-1',
   userId: user.id,
@@ -116,5 +116,12 @@ describe('attendanceSync', () => {
     await expect(syncAttendanceNow(user)).resolves.toEqual({ total: 0, synced: 0, retryable: 0, permanent: 0 });
     expect(syncAttendanceRecordsMock).not.toHaveBeenCalled();
     expect(setAttendanceSyncStatusMock).not.toHaveBeenCalled();
+  });
+
+  it('does not read or change local attendance for a School Admin', async () => {
+    await expect(syncAttendanceNow({ id: 'admin-1', schoolId: 'school-1', role: 'ADMIN' })).rejects.toThrow(/only an authenticated teacher/i);
+    expect(getAttendanceForUserAndSchoolMock).not.toHaveBeenCalled();
+    expect(setAttendanceSyncStatusMock).not.toHaveBeenCalled();
+    expect(syncAttendanceRecordsMock).not.toHaveBeenCalled();
   });
 });

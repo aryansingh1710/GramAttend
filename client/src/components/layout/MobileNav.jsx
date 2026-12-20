@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import { NAV_ITEMS } from '../../config/navigation';
+import { hasRole } from '../../auth/roles';
 
 export function MobileNav({ role = 'TEACHER' }) {
   const mobileItems = NAV_ITEMS.filter(
-    (item) => item.roles.includes(role) && item.showInMobileBar
+    (item) => hasRole(role, ...item.roles) && item.showInMobileBar
   );
 
   return (

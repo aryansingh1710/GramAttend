@@ -33,8 +33,12 @@ export function registerUnauthorizedHandler(onUnauthorized) {
       const status = error?.response?.status;
       const requestUrl = error?.config?.url || '';
       const isLoginRequest = requestUrl.includes('/auth/login');
+      const isApplicantSessionRequest = Boolean(
+        error?.config?.headers?.get?.('X-Applicant-Session') ||
+        error?.config?.headers?.['X-Applicant-Session'] || error?.config?.headers?.['x-applicant-session']
+      );
 
-      if (status === 401 && !isLoginRequest && typeof onUnauthorized === 'function') {
+      if (status === 401 && !isLoginRequest && !isApplicantSessionRequest && typeof onUnauthorized === 'function') {
         onUnauthorized();
       }
 

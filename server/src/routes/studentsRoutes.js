@@ -8,18 +8,19 @@ const {
 } = require('../controllers/rosterController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/authorizeRoles');
+const { ROLES } = require('../constants/roles');
 
 const router = express.Router();
 
-router.get('/manage', protect, authorizeRoles('ADMIN'), getManagedStudents);
+router.get('/manage', protect, authorizeRoles(ROLES.SCHOOL_ADMIN), getManagedStudents);
 router.get('/', protect, getStudents);
-router.post('/', protect, authorizeRoles('ADMIN'), createStudent);
+router.post('/', protect, authorizeRoles(ROLES.SCHOOL_ADMIN), createStudent);
 router.patch(
   '/:id/status',
   protect,
-  authorizeRoles('ADMIN'),
+  authorizeRoles(ROLES.SCHOOL_ADMIN),
   updateStudentStatus
 );
-router.patch('/:id', protect, authorizeRoles('ADMIN'), updateStudent);
+router.patch('/:id', protect, authorizeRoles(ROLES.SCHOOL_ADMIN), updateStudent);
 
 module.exports = router;

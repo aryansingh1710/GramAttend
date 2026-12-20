@@ -11,6 +11,8 @@ import {
   getKolkataDateString,
   getLocalAttendanceForClassDate,
 } from '../services/attendanceStorage';
+import { ParentDashboard } from './ParentDashboard';
+import { ROLES } from '../auth/roles';
 
 const EMPTY_SUMMARY = {
   total: 0,
@@ -34,9 +36,10 @@ function Metric({ label, value, detail }) {
 
 export function DashboardPage() {
   const { user } = useAuth();
-  if (user?.role === 'SUPER_ADMIN') {
+  if (user?.role === ROLES.SUPER_ADMIN) {
     return <SuperAdminDashboard user={user} />;
   }
+  if (user?.role === ROLES.PARENT) return <ParentDashboard />;
   return <SchoolDashboard user={user} />;
 }
 
@@ -125,14 +128,13 @@ function SchoolDashboard({ user }) {
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-on-surface/10 pt-4">
               <p className="text-sm text-on-surface/70">Latest local save: {latestSaved}</p>
-              <div className="flex flex-wrap gap-2">
-                <Link to="/attendance" className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90">
-                  Mark attendance
-                </Link>
-                <Link to="/sync" className="inline-flex min-h-[44px] items-center rounded-lg border border-on-surface/20 bg-white px-4 py-2 text-sm font-bold hover:bg-background">
-                  Open sync center
-                </Link>
-              </div>
+              {user?.role === ROLES.TEACHER ? <div className="flex flex-wrap gap-2">
+                <Link to="/attendance" className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:opacity-90">Mark attendance</Link>
+                <Link to="/sync" className="inline-flex min-h-[44px] items-center rounded-lg border border-on-surface/20 bg-white px-4 py-2 text-sm font-bold hover:bg-background">Open sync center</Link>
+              </div> : <div className="flex flex-wrap gap-2">
+                <Link to="/history" className="inline-flex min-h-[44px] items-center rounded-lg border border-on-surface/20 bg-white px-4 py-2 text-sm font-bold hover:bg-background">Attendance history</Link>
+                <Link to="/reports" className="inline-flex min-h-[44px] items-center rounded-lg border border-on-surface/20 bg-white px-4 py-2 text-sm font-bold hover:bg-background">View reports</Link>
+              </div>}
             </div>
           </>
         )}

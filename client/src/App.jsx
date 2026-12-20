@@ -15,6 +15,17 @@ import { ClassManagementPage } from './pages/ClassManagementPage';
 import { TeacherManagementPage } from './pages/TeacherManagementPage';
 import { AdminRoute } from './components/auth/AdminRoute';
 import { SchoolUserRoute } from './components/auth/SchoolUserRoute';
+import { ParentRoute } from './components/auth/ParentRoute';
+import { SuperAdminRoute } from './components/auth/SuperAdminRoute';
+import { ParentManagementPage } from './pages/ParentManagementPage';
+import { SchoolApprovalPage } from './pages/SchoolApprovalPage';
+import { ParentDashboard } from './pages/ParentDashboard';
+import { TeacherRoute } from './components/auth/TeacherRoute';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { SchoolRegistrationPage } from './pages/SchoolRegistrationPage';
+import { ApplicationStatusPage } from './pages/ApplicationStatusPage';
+import { ActivateAccountPage } from './pages/ActivateAccountPage';
+import { ApplicantEmailVerificationPage } from './pages/ApplicantEmailVerificationPage';
 
 function PublicLoginRoute() {
   const { loading, isAuthenticated } = useAuth();
@@ -49,16 +60,26 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<PublicLoginRoute />} />
+        <Route path="/register-school" element={<SchoolRegistrationPage />} />
+        <Route path="/application-status" element={<ApplicationStatusPage />} />
+        <Route path="/applicant-verify" element={<ApplicantEmailVerificationPage />} />
+        <Route path="/activate" element={<ActivateAccountPage />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
+            <Route path="/change-password" element={<ChangePasswordPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route element={<ParentRoute />}><Route path="/my-children" element={<ParentDashboard />} /></Route>
+            <Route element={<AdminRoute />}><Route path="/parents" element={<ParentManagementPage />} /></Route>
+            <Route element={<SuperAdminRoute />}><Route path="/school-approvals" element={<SchoolApprovalPage />} /></Route>
             <Route element={<SchoolUserRoute />}>
-              <Route path="/attendance" element={<MarkAttendancePage />} />
               <Route path="/history" element={<AttendanceHistoryPage />} />
-              <Route path="/sync" element={<OfflineSyncCenterPage />} />
               <Route path="/reports" element={<ReportsPage />} />
+            </Route>
+            <Route element={<TeacherRoute />}>
+              <Route path="/attendance" element={<MarkAttendancePage />} />
+              <Route path="/sync" element={<OfflineSyncCenterPage />} />
             </Route>
             <Route element={<AdminRoute />}>
               <Route path="/students" element={<StudentManagementPage />} />

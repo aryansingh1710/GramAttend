@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Class = require('../models/Class');
 const Student = require('../models/Student');
+const { hasRole, ROLES } = require('../constants/roles');
 
 function respondForbidden(res) {
   return res.status(403).json({
@@ -12,7 +13,7 @@ function respondForbidden(res) {
 function hasRosterAccess(req) {
   return (
     req.user &&
-    (req.user.role === 'ADMIN' || req.user.role === 'TEACHER') &&
+    (hasRole(req.user.role, ROLES.SCHOOL_ADMIN) || hasRole(req.user.role, ROLES.TEACHER)) &&
     isValidObjectId(req.user.schoolId)
   );
 }
@@ -23,7 +24,7 @@ async function findAuthorizedClasses(user) {
     isActive: true,
   };
 
-  if (user.role === 'TEACHER') {
+  if (hasRole(user.role, ROLES.TEACHER)) {
     const assignedClasses = (user.assignedClasses || []).filter((id) =>
       mongoose.Types.ObjectId.isValid(id)
     );

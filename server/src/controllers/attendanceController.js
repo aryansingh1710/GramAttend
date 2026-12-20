@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Attendance = require('../models/Attendance');
 const Class = require('../models/Class');
 const Student = require('../models/Student');
+const { hasRole, ROLES } = require('../constants/roles');
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -19,7 +20,9 @@ function isCalendarDate(value) {
 }
 
 function validUserContext(user) {
-  return user && ['ADMIN', 'TEACHER'].includes(user.role) && OBJECT_ID.test(user.schoolId || '');
+  return user &&
+    (hasRole(user.role, ROLES.SCHOOL_ADMIN) || hasRole(user.role, ROLES.TEACHER)) &&
+    OBJECT_ID.test(user.schoolId || '');
 }
 
 function failed(clientRecordId, code, message, permanent = true) {
@@ -47,15 +50,14 @@ async function syncOne(payload, user, caches) {
   }
 
   const schoolId = user.schoolId;
+  if (hasRole(user.role, ROLES.TEACHER) && !(user.assignedClasses || []).includes(payload.classId)) {
+    return failed(id, 'class_forbidden', 'You are not assigned to this class.');
+  }
   const existing = await Attendance.findOne({ clientRecordId: id }).lean();
   if (existing) {
     return sameAttendance(existing, payload, schoolId)
       ? { clientRecordId: id, outcome: 'synced', duplicate: true }
       : failed(id, 'record_id_conflict', 'This record ID is already used for different attendance data.');
-  }
-
-  if (user.role === 'TEACHER' && !(user.assignedClasses || []).includes(payload.classId)) {
-    return failed(id, 'class_forbidden', 'You are not assigned to this class.');
   }
 
   const classKey = `${schoolId}:${payload.classId}`;
@@ -116,6 +118,9 @@ async function syncAttendance(req, res, next) {
   if (!validUserContext(req.user)) {
     return res.status(403).json({ status: 'error', message: 'A valid school account is required.' });
   }
+  if (!hasRole(req.user.role, ROLES.TEACHER)) {
+    return res.status(403).json({ status: 'error', message: 'Only teachers may submit attendance.' });
+  }
   const records = req.body?.records;
   if (!Array.isArray(records) || records.length === 0 || records.length > MAX_SYNC_BATCH) {
     return res.status(400).json({
@@ -145,7 +150,7 @@ async function correctAttendance(req, res, next) {
   if (!validUserContext(req.user)) {
     return res.status(403).json({ status: 'error', message: 'A valid school account is required.' });
   }
-  if (req.user.role !== 'ADMIN') {
+  if (!hasRole(req.user.role, ROLES.SCHOOL_ADMIN)) {
     return res.status(403).json({ status: 'error', message: 'Only a school admin can correct attendance.' });
   }
   if (!OBJECT_ID.test(req.params.id || '')) {
@@ -257,7 +262,7 @@ async function getAttendanceHistory(req, res, next) {
   }
 
   const match = { schoolId: new mongoose.Types.ObjectId(req.user.schoolId) };
-  if (req.user.role === 'TEACHER') {
+  if (hasRole(req.user.role, ROLES.TEACHER)) {
     const assigned = (req.user.assignedClasses || []).filter((id) => OBJECT_ID.test(id));
     if (classId !== undefined && !assigned.includes(classId)) {
       return res.status(403).json({ status: 'error', message: 'You are not assigned to this class.' });
@@ -319,7 +324,7 @@ async function getAttendanceReport(req, res, next) {
     schoolId: new mongoose.Types.ObjectId(req.user.schoolId),
     date: { $gte: range.start, $lt: range.end },
   };
-  if (req.user.role === 'TEACHER') {
+  if (hasRole(req.user.role, ROLES.TEACHER)) {
     const assigned = (req.user.assignedClasses || []).filter((id) => OBJECT_ID.test(id));
     if (!assigned.length) {
       return res.status(200).json({ status: 'success', report: { present: 0, absent: 0, total: 0, students: [] } });
@@ -330,7 +335,7 @@ async function getAttendanceReport(req, res, next) {
     if (!OBJECT_ID.test(req.query.classId)) {
       return res.status(400).json({ status: 'error', message: 'Invalid class ID.' });
     }
-    if (req.user.role === 'TEACHER' && !(req.user.assignedClasses || []).includes(req.query.classId)) {
+    if (hasRole(req.user.role, ROLES.TEACHER) && !(req.user.assignedClasses || []).includes(req.query.classId)) {
       return res.status(403).json({ status: 'error', message: 'You are not assigned to this class.' });
     }
     match.classId = new mongoose.Types.ObjectId(req.query.classId);

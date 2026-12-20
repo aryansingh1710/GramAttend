@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { comparePassword, hashPassword } = require('../utils/password');
 const { generateToken } = require('../utils/token');
+const { hasApprovedSchoolAccess } = require('../utils/schoolAccess');
 
 function normalizePhone(value) {
   return value.trim().replace(/[\s\-()]/g, '');
@@ -68,7 +69,7 @@ async function loginUser(req, res, next) {
 
     const user = await User.findOne(query).select('+password');
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.isActivated === false) {
       return res.status(401).json({
         status: 'error',
         message: 'Invalid credentials.',
@@ -89,6 +90,14 @@ async function loginUser(req, res, next) {
       return res.status(401).json({
         status: 'error',
         message: 'Invalid credentials.',
+      });
+    }
+
+    if (!(await hasApprovedSchoolAccess(user))) {
+      return res.status(403).json({
+        status: 'error',
+        code: 'SCHOOL_ACCESS_BLOCKED',
+        message: 'School access is not available.',
       });
     }
 
@@ -120,7 +129,7 @@ async function getCurrentUser(req, res, next) {
 
     const user = await User.findById(req.user.id).select('-password');
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.isActivated === false) {
       return res.status(401).json({
         status: 'error',
         message: 'Not authorized, user not found or inactive.',
@@ -276,4 +285,4 @@ async function changePassword(req, res, next) {
   }
 }
 
-module.exports = { changePassword, loginUser, getCurrentUser, logoutUser };
+module.exports = { changePassword, isStrongPassword, loginUser, getCurrentUser, logoutUser };

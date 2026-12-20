@@ -7,6 +7,8 @@ const studentsRoutes = require('./routes/studentsRoutes');
 const teachersRoutes = require('./routes/teachersRoutes');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 const superAdminRoutes = require('./routes/superAdminRoutes');
+const parentsRoutes = require('./routes/parentsRoutes');
+const schoolApplicationRoutes = require('./routes/schoolApplicationRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -38,6 +40,8 @@ app.use('/api/students', studentsRoutes);
 app.use('/api/teachers', teachersRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/super-admin', superAdminRoutes);
+app.use('/api/parents', parentsRoutes);
+app.use('/api/school-applications', schoolApplicationRoutes);
 
 // Centralized 404 & error handling
 app.use(notFoundHandler);

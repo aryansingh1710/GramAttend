@@ -1,3 +1,5 @@
+import { ROLES } from '../auth/roles';
+
 export const NAV_ITEMS = [
   {
     id: 'dashboard',
@@ -6,7 +8,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Home',
     icon: 'dashboard',
     group: 'Overview',
-    roles: ['ADMIN', 'TEACHER', 'SUPER_ADMIN'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN, ROLES.TEACHER, ROLES.SUPER_ADMIN, ROLES.PARENT],
     showInMobileBar: true,
   },
   {
@@ -16,7 +18,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Mark',
     icon: 'fact_check',
     group: 'Attendance',
-    roles: ['ADMIN', 'TEACHER'],
+    roles: [ROLES.TEACHER],
     showInMobileBar: true,
   },
   {
@@ -26,7 +28,7 @@ export const NAV_ITEMS = [
     shortLabel: 'History',
     icon: 'history',
     group: 'Attendance',
-    roles: ['ADMIN', 'TEACHER'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN, ROLES.TEACHER],
     showInMobileBar: false,
   },
   {
@@ -36,7 +38,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Sync',
     icon: 'sync',
     group: 'Operations',
-    roles: ['ADMIN', 'TEACHER'],
+    roles: [ROLES.TEACHER],
     showInMobileBar: true,
   },
   {
@@ -46,7 +48,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Reports',
     icon: 'bar_chart',
     group: 'Attendance',
-    roles: ['ADMIN', 'TEACHER'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN, ROLES.TEACHER],
     showInMobileBar: true,
   },
   {
@@ -56,7 +58,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Students',
     icon: 'groups',
     group: 'School management',
-    roles: ['ADMIN'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN],
     showInMobileBar: true,
   },
   {
@@ -66,7 +68,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Classes',
     icon: 'meeting_room',
     group: 'School management',
-    roles: ['ADMIN'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN],
     showInMobileBar: true,
   },
   {
@@ -76,7 +78,37 @@ export const NAV_ITEMS = [
     shortLabel: 'Teachers',
     icon: 'badge',
     group: 'School management',
-    roles: ['ADMIN'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN],
+    showInMobileBar: true,
+  },
+  {
+    id: 'parent_management',
+    path: '/parents',
+    label: 'Parent Management',
+    shortLabel: 'Parents',
+    icon: 'family_restroom',
+    group: 'School management',
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN],
+    showInMobileBar: false,
+  },
+  {
+    id: 'school_approvals',
+    path: '/school-approvals',
+    label: 'School Approvals',
+    shortLabel: 'Approvals',
+    icon: 'domain_verification',
+    group: 'Platform',
+    roles: [ROLES.SUPER_ADMIN],
+    showInMobileBar: false,
+  },
+  {
+    id: 'parent_children',
+    path: '/my-children',
+    label: 'My Children',
+    shortLabel: 'Children',
+    icon: 'family_restroom',
+    group: 'Family',
+    roles: [ROLES.PARENT],
     showInMobileBar: true,
   },
   {
@@ -86,7 +118,7 @@ export const NAV_ITEMS = [
     shortLabel: 'Settings',
     icon: 'settings',
     group: 'Account',
-    roles: ['ADMIN', 'TEACHER', 'SUPER_ADMIN'],
+    roles: [ROLES.SCHOOL_ADMIN, ROLES.ADMIN, ROLES.TEACHER, ROLES.SUPER_ADMIN, ROLES.PARENT],
     showInMobileBar: true,
   },
 ];

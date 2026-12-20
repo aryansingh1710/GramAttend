@@ -2,6 +2,73 @@ const Attendance = require('../models/Attendance');
 const School = require('../models/School');
 const Student = require('../models/Student');
 const User = require('../models/User');
+const SchoolApplication = require('../models/SchoolApplication');
+const { ROLES } = require('../constants/roles');
+
+async function listSchoolApprovals(req, res, next) {
+  const status = req.query.status || 'PENDING';
+  if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
+    return res.status(400).json({ status: 'error', message: 'Invalid approval status.' });
+  }
+  try {
+    const filter = status === 'APPROVED'
+      ? { $or: [{ approvalStatus: 'APPROVED' }, { approvalStatus: { $exists: false } }] }
+      : { approvalStatus: status };
+    const schools = await School.find(filter)
+      .select('_id name schoolCode address contactEmail contactPhone approvalStatus createdAt approvalHistory')
+      .sort({ createdAt: -1, _id: 1 }).lean();
+    return res.status(200).json({
+      status: 'success',
+      schools: schools.map((school) => ({
+        id: school._id.toString(), name: school.name, schoolCode: school.schoolCode,
+        address: school.address, contactEmail: school.contactEmail, contactPhone: school.contactPhone,
+        approvalStatus: school.approvalStatus || 'APPROVED', createdAt: school.createdAt,
+        approvalHistory: school.approvalHistory || [],
+      })),
+    });
+  } catch (error) {
+    console.error('School approval list failed:', error);
+    const failure = new Error('Unable to retrieve school approvals.');
+    failure.statusCode = 500;
+    return next(failure);
+  }
+}
+
+async function decideSchoolApproval(req, res, next) {
+  const { decision, reason } = req.body || {};
+  if (!['APPROVED', 'REJECTED'].includes(decision) ||
+    (reason !== undefined && (typeof reason !== 'string' || reason.trim().length > 500)) ||
+    (decision === 'REJECTED' && !reason?.trim())) {
+    return res.status(400).json({ status: 'error', message: 'Provide a valid approval decision and rejection reason.' });
+  }
+  if (!/^[a-f\d]{24}$/i.test(req.params.schoolId || '')) {
+    return res.status(400).json({ status: 'error', message: 'Invalid school ID.' });
+  }
+  try {
+    const linkedApplication = await SchoolApplication.findOne({ schoolId: req.params.schoolId }).select('_id').lean();
+    if (linkedApplication) {
+      return res.status(409).json({ status: 'error', message: 'Use the school application decision endpoint for registered applications.' });
+    }
+    const actedAt = new Date();
+    const metadata = decision === 'APPROVED'
+      ? { approvalStatus: decision, approvedAt: actedAt, approvedBy: req.user.id, rejectedAt: undefined, rejectedBy: undefined, rejectionReason: undefined }
+      : { approvalStatus: decision, rejectedAt: actedAt, rejectedBy: req.user.id, rejectionReason: reason.trim(), approvedAt: undefined, approvedBy: undefined };
+    const school = await School.findOneAndUpdate(
+      { _id: req.params.schoolId, approvalStatus: 'PENDING' },
+      { $set: metadata, $push: { approvalHistory: { decision, reason: reason?.trim(), actedBy: req.user.id, actedAt } } },
+      { new: true, runValidators: true }
+    ).select('_id name schoolCode approvalStatus approvalHistory').lean();
+    if (!school) {
+      return res.status(409).json({ status: 'error', message: 'School is not pending approval.' });
+    }
+    return res.status(200).json({ status: 'success', school: { id: school._id.toString(), name: school.name, schoolCode: school.schoolCode, approvalStatus: school.approvalStatus, approvalHistory: school.approvalHistory } });
+  } catch (error) {
+    console.error('School approval decision failed:', error);
+    const failure = new Error('Unable to update school approval.');
+    failure.statusCode = 500;
+    return next(failure);
+  }
+}
 
 function dateKeyInKolkata(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -53,8 +120,8 @@ async function getPlatformOverview(req, res, next) {
     ] = await Promise.all([
       School.countDocuments({}),
       School.countDocuments({ isActive: true }),
-      User.countDocuments({ role: 'TEACHER' }),
-      User.countDocuments({ role: 'TEACHER', isActive: true }),
+      User.countDocuments({ role: ROLES.TEACHER }),
+      User.countDocuments({ role: ROLES.TEACHER, isActive: true }),
       Student.countDocuments({}),
       Student.countDocuments({ isActive: true }),
       Attendance.aggregate([
@@ -143,4 +210,4 @@ async function getPlatformOverview(req, res, next) {
   }
 }
 
-module.exports = { getPlatformOverview };
+module.exports = { decideSchoolApproval, getPlatformOverview, listSchoolApprovals };

@@ -5,6 +5,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { correctAttendanceRecord, getAttendanceHistory } from '../api/attendanceApi';
 import { getAttendanceRoster } from '../api/rosterApi';
 import { useAuth } from '../context/AuthContext';
+import { hasRole, ROLES } from '../auth/roles';
 import {
   applyServerAttendanceCorrection,
   getAttendanceForUserAndSchool,
@@ -337,7 +338,7 @@ export function AttendanceHistoryPage() {
                               </ol>
                             </details>
                           )}
-                          {user?.role === 'ADMIN' && record.syncStatus === SYNC_STATUSES.SYNCED && record.id && (
+                          {hasRole(user?.role, ROLES.SCHOOL_ADMIN) && record.syncStatus === SYNC_STATUSES.SYNCED && record.id && (
                             activeCorrectionId === record.id ? (
                               <form className="space-y-2" onSubmit={(event) => handleCorrectionSubmit(event, record)}>
                                 <div>

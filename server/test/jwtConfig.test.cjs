@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const jwt = require('jsonwebtoken');
 const User = require('../src/models/User');
+const School = require('../src/models/School');
 const { protect } = require('../src/middleware/authMiddleware');
 const { generateToken } = require('../src/utils/token');
 const { validateJwtSecret } = require('../src/config/jwtConfig');
@@ -14,11 +15,12 @@ const { validateJwtSecret } = require('../src/config/jwtConfig');
 const testSecret = 'test-only-jwt-config-secret-with-at-least-32-bytes';
 const originalJwtSecret = process.env.JWT_SECRET;
 const originalUserFindById = User.findById;
+const originalSchoolFindById = School.findById;
 const testUserId = 'jwt-config-test-user';
 const testUser = {
   _id: { toString: () => testUserId },
   role: 'ADMIN',
-  schoolId: undefined,
+  schoolId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
   assignedClasses: [],
   mustChangePassword: false,
   tokenVersion: 0,
@@ -31,6 +33,7 @@ let baseUrl;
 before(async () => {
   process.env.JWT_SECRET = testSecret;
   User.findById = () => ({ select: async () => testUser });
+  School.findById = () => ({ select() { return this; }, lean: async () => ({ approvalStatus: 'APPROVED' }) });
 
   const app = express();
   app.get('/protected', protect, (req, res) => {
@@ -49,6 +52,7 @@ after(async () => {
   }
 
   User.findById = originalUserFindById;
+  School.findById = originalSchoolFindById;
   if (originalJwtSecret === undefined) {
     delete process.env.JWT_SECRET;
   } else {

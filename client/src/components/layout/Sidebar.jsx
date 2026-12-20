@@ -2,15 +2,18 @@ import { NavLink } from 'react-router-dom';
 import { NAV_ITEMS } from '../../config/navigation';
 import { Button } from '../ui/Button';
 import { BrandMark } from '../ui/BrandMark';
+import { hasRole, normalizeRole } from '../../auth/roles';
 
 function roleTitle(role) {
   if (role === 'SUPER_ADMIN') return 'Super Admin';
-  if (role === 'ADMIN') return 'School Admin';
-  return 'Teacher';
+  if (normalizeRole(role) === 'SCHOOL_ADMIN') return 'School Admin';
+  if (role === 'PARENT') return 'Parent';
+  if (role === 'TEACHER') return 'Teacher';
+  return 'Super Admin';
 }
 
 export function Sidebar({ role = 'TEACHER', user, onLogout }) {
-  const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(role));
+  const visibleItems = NAV_ITEMS.filter((item) => hasRole(role, ...item.roles));
   const groups = visibleItems.reduce((result, item) => {
     const group = role === 'SUPER_ADMIN' && item.id === 'dashboard'
       ? 'Platform'

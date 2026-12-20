@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ROLES } = require('../constants/roles');
 
 function normalizeEmail(value) {
   if (value === null || value === undefined) return undefined;
@@ -46,12 +47,12 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       required: [true, 'Role is required'],
-      enum: ['SUPER_ADMIN', 'ADMIN', 'TEACHER'],
+      enum: [ROLES.SUPER_ADMIN, ROLES.SCHOOL_ADMIN, ROLES.ADMIN, ROLES.TEACHER, ROLES.PARENT],
     },
     schoolId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'School',
-      required: [function () { return this.role !== 'SUPER_ADMIN'; }, 'schoolId is required'],
+      required: [function () { return this.role !== ROLES.SUPER_ADMIN; }, 'schoolId is required'],
     },
     assignedClasses: {
       type: [
@@ -70,6 +71,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isActivated: { type: Boolean, default: true },
+    activatedAt: { type: Date },
+    activationTokenHash: { type: String, select: false },
+    activationTokenExpiresAt: { type: Date, select: false },
+    activationGeneration: { type: Number, default: 0 },
     tokenVersion: {
       type: Number,
       default: 0,
@@ -81,9 +87,10 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, isActive: 1 });
+userSchema.index({ activationTokenHash: 1 }, { unique: true, sparse: true });
 
 userSchema.pre('validate', function () {
-  if (this.role === 'SUPER_ADMIN') {
+  if (this.role === ROLES.SUPER_ADMIN) {
     if (this.schoolId) {
       this.invalidate('schoolId', 'Super Admin accounts cannot be assigned to a school.');
     }

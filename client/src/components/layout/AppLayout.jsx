@@ -9,11 +9,14 @@ import { BrandMark } from '../ui/BrandMark';
 import { NAV_ITEMS } from '../../config/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { syncAttendanceNow } from '../../services/attendanceSync';
+import { normalizeRole, ROLES } from '../../auth/roles';
 
 function roleTitle(role) {
-  if (role === 'SUPER_ADMIN') return 'Super Admin';
-  if (role === 'ADMIN') return 'School Admin';
-  return 'Teacher';
+  if (role === ROLES.SUPER_ADMIN) return 'Super Admin';
+  if (normalizeRole(role) === 'SCHOOL_ADMIN') return 'School Admin';
+  if (role === ROLES.PARENT) return 'Parent';
+  if (role === ROLES.TEACHER) return 'Teacher';
+  return 'Super Admin';
 }
 
 function initialsFor(user) {
@@ -35,7 +38,7 @@ export function AppLayout({ role = 'TEACHER', isOffline = false }) {
   const offline = isOffline || !browserOnline;
   const effectiveRole = user?.role || role;
   const activeNav = NAV_ITEMS.find((item) => item.path === pathname);
-  const pageTitle = pathname === '/dashboard' && effectiveRole === 'SUPER_ADMIN'
+  const pageTitle = pathname === '/dashboard' && effectiveRole === ROLES.SUPER_ADMIN
     ? 'Super Admin Overview'
     : activeNav?.label || 'GramAttend';
 
@@ -44,7 +47,7 @@ export function AppLayout({ role = 'TEACHER', isOffline = false }) {
       const isOnline = typeof navigator === 'undefined' || navigator.onLine;
       setBrowserOnline(isOnline);
       const pageVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
-      if (isOnline && pageVisible && user?.role !== 'SUPER_ADMIN' && user?.id && user?.schoolId) {
+      if (isOnline && pageVisible && user?.role === ROLES.TEACHER && user?.id && user?.schoolId) {
         syncAttendanceNow(user).catch(() => {});
       }
     }

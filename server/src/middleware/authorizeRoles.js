@@ -1,3 +1,5 @@
+const { hasRole } = require('../constants/roles');
+
 function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
@@ -7,7 +9,7 @@ function authorizeRoles(...allowedRoles) {
       });
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!hasRole(req.user.role, ...allowedRoles)) {
       return res.status(403).json({
         status: 'error',
         message: 'Forbidden, insufficient role permissions.',
